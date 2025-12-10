@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>🎧 Spotify Playlist Analyzer</title>
+    <link rel="stylesheet" href="css/styles.css?v=2025112901">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-headphones-alt"></i>
+                <h1>Spotify Playlist Analyzer</h1>
+            </div>
+            <nav class="nav">
+                <a href="#upload" class="nav-link">Upload</a>
+                <a href="#dashboard" class="nav-link">Dashboard</a>
+                <a href="#insights" class="nav-link">Insights</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="https://bladeless-nichol-nondistractedly.ngrok-free.dev/jobs/" target="_blank" class="nav-link spark-ui-link">
+                    <i class="fas fa-fire"></i> Spark UI
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h2 class="hero-title">Analyze Your Music Playlist 🎵</h2>
+                <p class="hero-subtitle">
+                    Analyze your Spotify playlists and discover your listening habits.
+                    Uncover genre trends, listening patterns, and artist preferences.
+                </p>
+                <div class="hero-buttons">
+                    <button class="btn btn-primary" onclick="scrollToSection('upload')">
+                        <i class="fas fa-upload"></i> Get Started
+                    </button>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="music-animation">
+                    <div class="music-bar" style="--i: 1"></div>
+                    <div class="music-bar" style="--i: 2"></div>
+                    <div class="music-bar" style="--i: 3"></div>
+                    <div class="music-bar" style="--i: 4"></div>
+                    <div class="music-bar" style="--i: 5"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">Powerful Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h3>Genre Analysis</h3>
+                    <p>Discover your genre preferences with detailed distribution charts and insights.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-microphone-alt"></i>
+                    </div>
+                    <h3>Top Artists</h3>
+                    <p>See your most-played artists and discover patterns in your listening habits.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>Time Analytics</h3>
+                    <p>Analyze when you listen most and track your music consumption over time.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h3>Smart Insights</h3>
+                    <p>Get recommendations based on your unique listening patterns.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-download"></i>
+                    </div>
+                    <h3>Export Reports</h3>
+                    <p>Download detailed analytics reports and cleaned datasets.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upload Section -->
+    <section id="upload" class="upload-section">
+        <div class="container">
+            <h2 class="section-title">Upload Your Playlist</h2>
+            <div class="upload-card">
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                    <h3>Drag & Drop Your File</h3>
+                    <p>or click to browse</p>
+                    <p class="file-types">Supports CSV, XLSX files</p>
+                    <input type="file" id="fileInput" accept=".csv,.xlsx" hidden>
+                    <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-file-upload"></i> Choose File
+                    </button>
+                </div>
+                <div class="upload-info" id="uploadInfo" style="display: none;">
+                    <div class="file-preview">
+                        <i class="fas fa-file-csv file-icon"></i>
+                        <div class="file-details">
+                            <p class="file-name" id="fileName"></p>
+                            <p class="file-size" id="fileSize"></p>
+                        </div>
+                        <button class="btn-remove" onclick="removeFile()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <button class="btn btn-success" onclick="analyzeFile()">
+                        <i class="fas fa-magic"></i> Analyze Playlist
+                    </button>
+                    <a href="https://bladeless-nichol-nondistractedly.ngrok-free.dev/jobs/" target="_blank" class="btn btn-secondary" style="margin-left: 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-fire"></i> Spark Web UI
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Loading Screen -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h3>Analyzing Your Playlist...</h3>
+            <p id="loadingStatus">Processing data with PySpark...</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="dashboard-section" style="display: none;">
+        <div class="container">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
+                <h2 class="section-title">Your Music Dashboard</h2>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <i class="fas fa-music"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalSongs">0</h3>
+                        <p>Total Songs</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <i class="fas fa-user-music"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalArtists">0</h3>
+                        <p>Unique Artists</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <i class="fas fa-compact-disc"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalAlbums">0</h3>
+                        <p>Albums</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                        <i class="fas fa-guitar"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalGenres">0</h3>
+                        <p>Genres</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #d46d8c 0%, #fee140 100%);">
+                        <i class="fas fa-stopwatch"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="avgDuration">0</h3>
+                        <p>Avg Duration (min)</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalHours">0</h3>
+                        <p>Total Hours</p>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- Charts Grid -->
+            <div class="charts-grid">
+                <!-- Genre Distribution -->
+                <div class="chart-card">
+                    <h3 class="chart-title">
+                        <i class="fas fa-chart-pie"></i> Genre Distribution
+                    </h3>
+                    <canvas id="genreChart"></canvas>
+                </div>
+
+                <!-- Top Artists -->
+                <div class="chart-card">
+                    <h3 class="chart-title">
+                        <i class="fas fa-star"></i> Top 10 Artists
+                    </h3>
+                    <canvas id="artistChart"></canvas>
+                </div>
+
+                <!-- Listening Pattern -->
+                <div class="chart-card chart-wide">
+                    <h3 class="chart-title">
+                        <i class="fas fa-clock"></i> Hourly Listening Pattern
+                    </h3>
+                    <canvas id="hourlyChart"></canvas>
+                </div>
+
+                <!-- Monthly Trend -->
+                <div class="chart-card chart-wide">
+                    <h3 class="chart-title">
+                        <i class="fas fa-chart-line"></i> Monthly Listening Trend
+                    </h3>
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Insights Section -->
+    <section id="insights" class="insights-section" style="display: none;">
+        <div class="container">
+            <h2 class="section-title">Smart Insights</h2>
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <div class="insight-icon">🎸</div>
+                    <h3>Top Genre</h3>
+                    <p id="topGenreInsight">Loading...</p>
+                </div>
+                <div class="insight-card">
+                    <div class="insight-icon">🎤</div>
+                    <h3>Favorite Artist</h3>
+                    <p id="topArtistInsight">Loading...</p>
+                </div>
+                <div class="insight-card">
+                    <div class="insight-icon">🕐</div>
+                    <h3>Peak Listening Hour</h3>
+                    <p id="peakHourInsight">Loading...</p>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="recommendations">
+                <h3><i class="fas fa-lightbulb"></i> Personalized Recommendations</h3>
+                <div class="recommendation-list" id="recommendationList">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Export Options -->
+            <div class="export-section">
+                <h3><i class="fas fa-download"></i> Export Your Analysis</h3>
+                <div class="export-buttons">
+                    <button class="btn btn-primary" onclick="exportCSV()">
+                        <i class="fas fa-file-csv"></i> Export as CSV
+                    </button>
+                    <button class="btn btn-success" onclick="exportJSON()">
+                        <i class="fas fa-file-code"></i> Export as JSON
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+        <div class="container">
+            <h2 class="section-title">About This Project</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <h3>Powered by PySpark</h3>
+                    <p>
+                        This Spotify Playlist Analyzer uses advanced data processing technology 
+                        to analyze your music preferences. Built with PySpark for 
+                        efficient computing, it can handle playlists of any size.
+                    </p>
+                    <h3>Technologies Used</h3>
+                    <div class="tech-stack">
+                        <span class="tech-badge">PySpark</span>
+                        <span class="tech-badge">Python</span>
+                        <span class="tech-badge">Pandas</span>
+                        <span class="tech-badge">Chart.js</span>
+                        <span class="tech-badge">HTML5</span>
+                        <span class="tech-badge">CSS3</span>
+                        <span class="tech-badge">JavaScript</span>
+                    </div>
+                </div>
+                <div class="about-features">
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Real-time data processing</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Interactive visualizations</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Smart insights and recommendations</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Export capabilities</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Spotify Playlist Analyzer. Built with ❤️ and PySpark</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-github"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-linkedin"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js?v=2025112901"></script>
+</body>
+</html>
+Start-Sleep -Seconds 3 ; $flask = Test-NetConnection -ComputerName localhost -Port 5000 -WarningAction SilentlyContinue ; if ($flask.TcpTestSucceeded) { Write-Host "`n✅ Flask Backend is now running!" -ForegroundColor Green ; Write-Host "`n🎉 EVERYTHING IS READY!" -ForegroundColor Green ; Write-Host "`n📊 Open http://localhost:5000 to start analyzing!" -ForegroundColor Cyan } else { Write-Host "`n⏳ Flask still starting... wait 5 more seconds" -ForegroundColor Yellow }

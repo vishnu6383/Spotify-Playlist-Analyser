@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  spark-master:
+    image: bitnami/spark:3.3.1
+    container_name: spotify-spark-master
+    environment:
+      - SPARK_MODE=master
+      - SPARK_RPC_AUTHENTICATION_ENABLED=no
+      - SPARK_RPC_ENCRYPTION_ENABLED=no
+      - SPARK_LOCAL_STORAGE_ENCRYPTION_ENABLED=no
+      - SPARK_SSL_ENABLED=no
+    ports:
+      - "8080:8080"  # Spark Master Web UI
+      - "7077:7077"  # Spark Master Port
+      - "4040:4040"  # Spark Application UI
+    volumes:
+      - ./backend:/app/backend
+      - ./src:/app/src
+      - ./data:/app/data
+    working_dir: /app
+    command: >
+      bash -c "pip install flask flask-cors pandas openpyxl requests &&
+               python backend/app.py"
+    networks:
+      - spark-network
+
+networks:
+  spark-network:
+    driver: bridge
